@@ -1,0 +1,189 @@
+/* Typography only. Colors, spacing, and shadcn component variants stay separate.
+   Sizes use rem so browser font preferences and zoom remain effective. */
+@theme {
+  --text-display: 2rem;
+  --text-display--line-height: 2.5rem;
+  --text-display--font-weight: 600;
+  --text-display--letter-spacing: -0.025em;
+  --text-page-title: 1.5rem;
+  --text-page-title--line-height: 2rem;
+  --text-page-title--font-weight: 600;
+  --text-page-title--letter-spacing: -0.02em;
+  --text-section-title: 1.25rem;
+  --text-section-title--line-height: 1.75rem;
+  --text-section-title--font-weight: 600;
+  --text-section-title--letter-spacing: -0.015em;
+  --text-title: 1rem;
+  --text-title--line-height: 1.5rem;
+  --text-title--font-weight: 600;
+  --text-title--letter-spacing: -0.01em;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.375rem;
+  --text-body--font-weight: 400;
+  --text-body--letter-spacing: normal;
+  --text-prose: 1rem;
+  --text-prose--line-height: 1.75rem;
+  --text-prose--font-weight: 400;
+  --text-prose--letter-spacing: normal;
+  --text-label: 0.875rem;
+  --text-label--line-height: 1.25rem;
+  --text-label--font-weight: 500;
+  --text-label--letter-spacing: normal;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-caption--font-weight: 400;
+  --text-caption--letter-spacing: normal;
+}
+
+@utility type-display {
+  font-size: var(--text-display);
+  line-height: var(--text-display--line-height);
+  font-weight: var(--text-display--font-weight);
+  letter-spacing: var(--text-display--letter-spacing);
+}
+
+@utility type-page-title {
+  font-size: var(--text-page-title);
+  line-height: var(--text-page-title--line-height);
+  font-weight: var(--text-page-title--font-weight);
+  letter-spacing: var(--text-page-title--letter-spacing);
+}
+
+@utility type-section-title {
+  font-size: var(--text-section-title);
+  line-height: var(--text-section-title--line-height);
+  font-weight: var(--text-section-title--font-weight);
+  letter-spacing: var(--text-section-title--letter-spacing);
+}
+
+@utility type-title {
+  font-size: var(--text-title);
+  line-height: var(--text-title--line-height);
+  font-weight: var(--text-title--font-weight);
+  letter-spacing: var(--text-title--letter-spacing);
+}
+
+@utility type-body {
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-weight: var(--text-body--font-weight);
+  letter-spacing: var(--text-body--letter-spacing);
+}
+
+@utility type-prose {
+  font-size: var(--text-prose);
+  line-height: var(--text-prose--line-height);
+  font-weight: var(--text-prose--font-weight);
+  letter-spacing: var(--text-prose--letter-spacing);
+}
+
+@utility type-label {
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  font-weight: var(--text-label--font-weight);
+  letter-spacing: var(--text-label--letter-spacing);
+}
+
+@utility type-caption {
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  font-weight: var(--text-caption--font-weight);
+  letter-spacing: var(--text-caption--letter-spacing);
+}
+
+/* User-authored content has a readable scale, independent of app chrome. */
+@layer components {
+  .document-prose {
+    @apply type-prose;
+    overflow-wrap: anywhere;
+  }
+  .document-prose h1 {
+    @apply type-page-title;
+    margin-block: 1.5em 0.5em;
+  }
+  .document-prose h2 {
+    @apply type-section-title;
+    margin-block: 1.5em 0.5em;
+  }
+  .document-prose h3 {
+    @apply type-title;
+    margin-block: 1.5em 0.5em;
+  }
+  .document-prose h4,
+  .document-prose h5,
+  .document-prose h6 {
+    @apply type-title;
+    margin-block: 1em 0.5em;
+  }
+  .document-prose p {
+    margin-block: 0.75em;
+  }
+  .document-prose :first-child {
+    margin-block-start: 0;
+  }
+  .document-prose ul {
+    list-style: disc;
+    padding-inline-start: 1.5em;
+  }
+  .document-prose ol {
+    list-style: decimal;
+    padding-inline-start: 1.5em;
+  }
+  .document-prose a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .document-prose blockquote {
+    border-inline-start: 2px solid var(--border);
+    padding-inline-start: 1em;
+  }
+  .document-prose code {
+    font-family: inherit;
+  }
+  .document-prose pre {
+    overflow-x: auto;
+  }
+}
+
+@layer components {
+  .document-prose ul[data-type="taskList"] {
+    list-style: none;
+    padding-left: 0;
+  }
+  .document-prose ul[data-type="taskList"] li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+  }
+  .document-prose ul[data-type="taskList"] li > label {
+    flex: none;
+    margin-top: 0.25rem;
+  }
+  .document-prose ul[data-type="taskList"] li > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .document-prose ul[data-type="taskList"] li > div > p {
+    margin-top: 0;
+  }
+  .document-prose input[type="checkbox"] {
+    accent-color: var(--foreground);
+    width: 1rem;
+    height: 1rem;
+  }
+  .document-prose img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+    margin-block: 1.25rem;
+  }
+  .document-prose img.ProseMirror-selectednode {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  .document-prose hr {
+    margin-block: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+}

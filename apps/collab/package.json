@@ -1,0 +1,19 @@
+{
+  "name": "@teamspace/collab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "dotenv -e ../../.env -- tsx watch src/index.ts",
+    "build": "tsc",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@teamspace/db": "*",
+    "@hocuspocus/server": "4.8.0",
+    "drizzle-orm": "0.45.4",
+    "yjs": "13.6.33"
+  },
+  "devDependencies": {
+    "tsx": "4.23.15"
+  }
+}

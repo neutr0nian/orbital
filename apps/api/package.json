@@ -1,0 +1,31 @@
+{
+  "name": "@teamspace/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "dotenv -e ../../.env -- tsx watch src/index.ts",
+    "build": "tsc",
+    "typecheck": "tsc",
+    "test": "dotenv -e ../../.env -- tsx --test --test-force-exit src/*.test.ts",
+    "test:integration": "dotenv -e ../../.env -- tsx --test --test-force-exit --test-concurrency=1 src/*.integration.ts"
+  },
+  "dependencies": {
+    "@fastify/cors": "11.4.1",
+    "@fastify/websocket": "11.3.7",
+    "@hocuspocus/server": "^4.8.0",
+    "@teamspace/db": "*",
+    "@teamspace/shared": "*",
+    "better-auth": "1.7.18",
+    "drizzle-orm": "0.45.4",
+    "fastify": "5.12.8",
+    "livekit-server-sdk": "^2.19.2",
+    "yjs": "^13.6.33",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@hocuspocus/provider": "^4.8.0",
+    "@livekit/rtc-node": "^1.2.1",
+    "tsx": "4.23.15",
+    "ws": "^8.22.1"
+  }
+}

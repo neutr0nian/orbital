@@ -1,0 +1,18 @@
+.orbital-enter {
+  animation: orbital-enter 0.7s ease-out both;
+}
+@keyframes orbital-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbital-enter {
+    animation: none;
+  }
+}

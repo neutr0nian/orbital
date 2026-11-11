@@ -1,0 +1,13 @@
+{
+  "name": "@teamspace/shared",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc",
+    "test": "tsx --test src/*.test.ts"
+  },
+  "devDependencies": {
+    "tsx": "4.23.15"
+  }
+}

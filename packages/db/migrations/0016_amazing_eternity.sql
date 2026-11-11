@@ -1,0 +1,1 @@
+ALTER TABLE "call_participants" ADD COLUMN "invited_at" timestamp with time zone DEFAULT now() NOT NULL;

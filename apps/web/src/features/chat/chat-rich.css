@@ -1,0 +1,79 @@
+.chat-rich {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.chat-rich > * + * {
+  margin-top: 0.4rem;
+}
+.chat-rich h1 {
+  font-size: var(--text-section-title);
+  font-weight: 600;
+}
+.chat-rich h2 {
+  font-size: var(--text-title);
+  font-weight: 600;
+}
+.chat-rich h3 {
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+.chat-rich ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+.chat-rich ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+}
+.chat-rich li > p {
+  display: inline;
+}
+.chat-rich blockquote {
+  border-left: 2px solid var(--border);
+  padding-left: 0.75rem;
+  color: var(--muted-foreground);
+}
+.chat-rich code {
+  border-radius: var(--radius-sm);
+  background: var(--muted);
+  padding: 0.1rem 0.25rem;
+  font-size: 0.9em;
+}
+.chat-rich pre {
+  white-space: pre-wrap;
+  border-radius: var(--radius-md);
+  background: var(--muted);
+  padding: 0.75rem;
+}
+.chat-rich pre code {
+  padding: 0;
+}
+.chat-rich a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.chat-rich hr {
+  border-color: var(--border);
+  margin-block: 0.75rem;
+}
+.chat-rich ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0;
+}
+.chat-rich li[data-type="taskItem"] {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.chat-rich li[data-type="taskItem"] > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.chat-rich img {
+  max-width: 100%;
+  max-height: 24rem;
+  object-fit: contain;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+}

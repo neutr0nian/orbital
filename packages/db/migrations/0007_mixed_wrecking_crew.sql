@@ -1,0 +1,3 @@
+ALTER TABLE "messages" ADD COLUMN "parent_message_id" uuid;--> statement-breakpoint
+ALTER TABLE "messages" ADD CONSTRAINT "messages_parent_message_id_messages_id_fk" FOREIGN KEY ("parent_message_id") REFERENCES "public"."messages"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+CREATE INDEX "messages_thread_idx" ON "messages" USING btree ("conversation_id","parent_message_id","created_at","id");
