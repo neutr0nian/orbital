@@ -7,6 +7,8 @@ import { type CSSProperties, type ReactNode, type RefObject } from "react";
 type SidePanelProps = {
   id: string;
   title: string;
+  titleIcon?: ReactNode;
+  headerActions?: ReactNode;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   children: ReactNode;
@@ -23,6 +25,8 @@ type SidePanelProps = {
 export function SidePanel({
   id,
   title,
+  titleIcon,
+  headerActions,
   open,
   onOpenChange,
   children,
@@ -60,13 +64,19 @@ export function SidePanel({
         {!showHeader && <SheetTitle className="sr-only">{title}</SheetTitle>}
         {showHeader && (
           <SidebarHeader className="h-14 shrink-0 flex-row items-center justify-between px-3">
-            <SheetTitle className={showTitle ? "type-title" : "sr-only"}>
+            <SheetTitle
+              className={
+                showTitle ? "type-title flex items-center gap-2" : "sr-only"
+              }
+            >
+              {titleIcon}
               {title}
             </SheetTitle>
+            {headerActions}
             <Button
               variant="ghost"
               size="icon-sm"
-              className="ml-auto"
+              className={headerActions ? undefined : "ml-auto"}
               aria-label={`Close ${title.toLowerCase()} panel`}
               onClick={() => onOpenChange(false)}
             >

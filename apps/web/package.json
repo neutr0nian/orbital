@@ -6,7 +6,8 @@
     "dev": "vite --host 127.0.0.1",
     "build": "tsc && vite build",
     "typecheck": "tsc",
-    "test": "tsx --test --test-force-exit src/lib/*.test.ts src/features/chat/*.test.ts src/components/*.test.ts"
+    "test": "tsx --test --test-force-exit src/lib/*.test.ts src/features/chat/*.test.ts src/components/*.test.ts",
+    "build:prototype": "tsc && vite build --mode prototype"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

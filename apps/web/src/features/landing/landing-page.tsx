@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { useTheme } from "@/lib/theme";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Moon, Orbit, Sun } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { scrollToElement } from "@/lib/scroll-to-element";
 import { FeatureShowcase } from "./feature-showcase";
 import "./landing.css";
 
@@ -19,7 +20,7 @@ function StartOrbitingButton({
     <Button
       size={size}
       className={className}
-      render={<Link to="/signup" />}
+      render={<Link to="/demo" />}
       nativeButton={false}
     >
       Start orbiting
@@ -29,6 +30,8 @@ function StartOrbitingButton({
 
 export default function LandingPage() {
   const [dark, setDark] = useTheme();
+  const cancelScroll = useRef<(() => void) | undefined>(undefined);
+  useEffect(() => () => cancelScroll.current?.(), []);
   useEffect(() => {
     const previous = document.title;
     document.title = "Orbital — Space for your team to build";
@@ -57,10 +60,10 @@ export default function LandingPage() {
           </Button>
           <Button
             variant="ghost"
-            render={<Link to="/login" />}
+            render={<Link to="/demo" />}
             nativeButton={false}
           >
-            Log in
+            Open demo
           </Button>
           <StartOrbitingButton className="hidden sm:inline-flex" />
         </div>
@@ -101,14 +104,8 @@ export default function LandingPage() {
                 onClick={() => {
                   const target = document.getElementById("spaces");
                   if (!target) return;
-                  window.scrollTo({
-                    top:
-                      target.getBoundingClientRect().top + window.scrollY - 32,
-                    behavior: matchMedia("(prefers-reduced-motion: reduce)")
-                      .matches
-                      ? "instant"
-                      : "smooth",
-                  });
+                  cancelScroll.current?.();
+                  cancelScroll.current = scrollToElement(target);
                 }}
               >
                 Take a look around
@@ -174,7 +171,11 @@ export default function LandingPage() {
         <p className="type-caption text-muted-foreground">
           Space for people. Context for work.
         </p>
-        <Button variant="link" render={<Link to="/" />} nativeButton={false}>
+        <Button
+          variant="link"
+          render={<Link to="/demo" />}
+          nativeButton={false}
+        >
           Open workspace
           <ArrowUpRight />
         </Button>

@@ -1,4 +1,3 @@
-import { Button } from "@/components/ui/button";
 import {
   Sidebar,
   SidebarContent,
@@ -12,11 +11,6 @@ import {
   SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { useAccess } from "@/features/access/access-gate";
 import { AssistantSidebar } from "@/features/agent/assistant-sidebar";
 import { ConversationsSidebar } from "@/features/chat/chat-provider";
@@ -41,6 +35,7 @@ import {
 import { useEffect, useRef, type ReactNode } from "react";
 import { spaces } from "./app-spaces";
 import { HistoryNavigation } from "./history-navigation";
+import { SpaceRailItem, spaceRailClassName } from "./space-rail-item";
 
 type SpaceId = (typeof spaces)[number]["id"];
 type Path =
@@ -149,31 +144,22 @@ export function SpaceRail({ footer }: { footer?: ReactNode }) {
       <div className="w-14 shrink-0" aria-hidden="true" />
       <nav
         aria-label="Spaces"
-        className="fixed inset-y-0 left-0 z-40 flex w-14 flex-col items-center gap-2 border-r bg-background px-1 py-2"
+        className={`fixed inset-y-0 left-0 z-40 ${spaceRailClassName}`}
       >
         {spaces.map((space) => (
-          <Tooltip key={space.id}>
-            <TooltipTrigger
-              render={
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={space.name}
-                  aria-current={current.id === space.id ? "page" : undefined}
-                  disabled={space.id === "calls" && access?.kind === "guest"}
-                  onClick={() => switchSpace(space)}
-                  className={`size-10 cursor-pointer ${current.id === space.id ? "bg-accent text-accent-foreground" : "text-muted-foreground"}`}
-                />
-              }
-            >
-              <space.icon className="size-5" aria-hidden="true" />
-            </TooltipTrigger>
-            <TooltipContent side="right" sideOffset={8}>
-              {space.id === "calls" && access?.kind === "guest"
+          <SpaceRailItem
+            key={space.id}
+            icon={space.icon}
+            label={space.name}
+            active={current.id === space.id}
+            disabled={space.id === "calls" && access?.kind === "guest"}
+            tooltip={
+              space.id === "calls" && access?.kind === "guest"
                 ? "Calls aren’t included in guest access"
-                : space.name}
-            </TooltipContent>
-          </Tooltip>
+                : space.name
+            }
+            onClick={() => switchSpace(space)}
+          />
         ))}
         <div className="mt-auto flex w-full flex-col items-center gap-2">
           {footer}

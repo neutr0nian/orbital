@@ -23,7 +23,8 @@
     "test:integration": "npm run test:integration -w @teamspace/api",
     "dev:voice": "dotenv -e .env -- tsx scripts/dev-voice.ts",
     "test:voice": "dotenv -e .env -- tsx scripts/calls-audio-smoke.ts",
-    "check:architecture": "node scripts/check-architecture.mjs"
+    "check:architecture": "node scripts/check-architecture.mjs",
+    "build:prototype": "npm run build:prototype -w @teamspace/web"
   },
   "devDependencies": {
     "@types/node": "26.6.6",
