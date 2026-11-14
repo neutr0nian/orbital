@@ -2,8 +2,25 @@ import { DemoCalendar } from "./calendar";
 import { ProfileAvatar } from "@/components/profile-avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Field, FieldLabel } from "@/components/ui/field";
-import { Mic, MicOff, Monitor, PhoneOff, UserPlus } from "lucide-react";
+import {
+  Mic,
+  MicOff,
+  Monitor,
+  Phone,
+  MessageSquare,
+  PhoneOff,
+  UserPlus,
+} from "lucide-react";
 import { useState } from "react";
 import { id, today } from "./model";
 import { useDemo } from "./store";
@@ -11,10 +28,12 @@ export default function DemoCalls({
   calendar = false,
   active,
   setActive,
+  onMessage,
 }: {
   calendar?: boolean;
   active: boolean;
   setActive: (active: boolean) => void;
+  onMessage?: () => void;
 }) {
   const { data, setData } = useDemo();
   const [date, setDate] = useState(today);
@@ -234,6 +253,89 @@ export default function DemoCalls({
                 ? "Missed call from Alex Morgan · Just now"
                 : "No missed calls in this demo."}
             </p>
+          ) : !calendar ? (
+            <div className="overflow-x-auto rounded-lg border">
+              <Table className="min-w-[640px]">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Call</TableHead>
+                    <TableHead>People</TableHead>
+                    <TableHead>Time</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {data.events.map((event) => (
+                    <TableRow key={event.id}>
+                      <TableCell className="type-label">
+                        {event.title}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex -space-x-1">
+                          {data.people.slice(0, 2).map((person) => (
+                            <ProfileAvatar
+                              key={person.id}
+                              {...person}
+                              showNameOnHover
+                              size="sm"
+                            />
+                          ))}
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">
+                        {new Date(`${event.date}T${event.time}`).toLocaleString(
+                          undefined,
+                          { dateStyle: "medium", timeStyle: "short" },
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline">Scheduled</Badge>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center justify-end gap-1">
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label={`Call ${event.title}`}
+                            title="Join call"
+                            onClick={() => {
+                              setEnded(false);
+                              setActive(true);
+                            }}
+                          >
+                            <Phone />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label={`Message participants of ${event.title}`}
+                            title="Message participants"
+                            disabled={!onMessage}
+                            onClick={onMessage}
+                          >
+                            <MessageSquare />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+              {!data.events.length && (
+                <p className="type-body p-8 text-center text-muted-foreground">
+                  No scheduled calls.
+                </p>
+              )}
+              {ended && (
+                <p
+                  role="status"
+                  className="type-caption border-t p-3 text-muted-foreground"
+                >
+                  Call ended. Your microphone was never accessed.
+                </p>
+              )}
+            </div>
           ) : (
             <div className="space-y-3">
               {data.events.map((event) => (

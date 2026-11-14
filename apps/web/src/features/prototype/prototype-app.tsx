@@ -1,4 +1,6 @@
 import { SidebarToggleButton } from "@/components/ui/sidebar-toggle-button";
+import { SidebarProvider, SidebarMenuButton } from "@/components/ui/sidebar";
+import { SidebarHierarchy } from "@/components/layout/sidebar-hierarchy";
 import { KeyboardShortcutsDialog } from "@/components/layout/keyboard-shortcuts-dialog";
 import { ConversationSidebarAvatar } from "@/features/chat/conversation-sidebar-avatar";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -37,7 +39,6 @@ import {
   Plus,
   Settings,
   Star,
-  House,
   UserRound,
   GitBranch,
   Phone,
@@ -46,6 +47,7 @@ import {
   Keyboard,
 } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+const Home = lazy(() => import("./home"));
 const DemoCalls = lazy(() => import("./calls"));
 const DemoChat = lazy(() => import("./chat"));
 import { id } from "./model";
@@ -169,26 +171,27 @@ function Workspace() {
   const personalSessionId =
     data.sessions.find((session) => !session.taskId)?.id ?? data.sessions[0].id;
   const link = (label: string, next: Location, icon?: React.ReactNode) => (
-    <button
+    <SidebarMenuButton
       key={`${label}-${next.selected ?? next.view}`}
-      className={`demo-nav-link ${icon ? "demo-nav-link-icon" : ""} ${location.view === next.view && location.selected === next.selected ? "is-active" : ""}`}
+      className="font-normal text-sidebar-foreground data-active:font-medium"
+      isActive={
+        location.view === next.view && location.selected === next.selected
+      }
       onClick={() => navigate(next)}
     >
       {icon}
-      {label}
-    </button>
+      <span className="truncate">{label}</span>
+    </SidebarMenuButton>
   );
   const chatGroup = (
     title: string,
     items: typeof data.conversations,
     create?: "team" | "chat",
   ) => (
-    <section className="mt-5 space-y-1">
-      <div className="flex items-center">
-        <h2 className="flex-1 px-2 py-2 text-[13px] font-medium text-sidebar-foreground/70">
-          {title}
-        </h2>
-        {create && (
+    <SidebarHierarchy
+      label={title}
+      action={
+        create ? (
           <Button
             variant="ghost"
             size="icon-sm"
@@ -197,8 +200,9 @@ function Workspace() {
           >
             <Plus />
           </Button>
-        )}
-      </div>
+        ) : undefined
+      }
+    >
       {!items.length && (
         <p className="type-caption px-2 py-2 text-muted-foreground">
           No {title.toLowerCase()} yet.
@@ -210,7 +214,7 @@ function Workspace() {
           className={`group flex items-center rounded-lg ${location.selected === item.id ? "bg-accent" : "hover:bg-accent/50"}`}
         >
           <button
-            className="flex min-w-0 flex-1 items-center gap-2 px-3 py-2 text-left"
+            className="flex h-8 min-w-0 flex-1 items-center gap-2 px-2 text-left"
             onClick={() => openChat(item.id)}
           >
             {
@@ -253,7 +257,7 @@ function Workspace() {
           </Button>
         </div>
       ))}
-    </section>
+    </SidebarHierarchy>
   );
   let content;
   switch (location.space) {
@@ -319,7 +323,18 @@ function Workspace() {
       );
       break;
     case "calls":
-      content = <DemoCalls active={activeCall} setActive={setActiveCall} />;
+      content = (
+        <DemoCalls
+          active={activeCall}
+          setActive={setActiveCall}
+          onMessage={() => {
+            const conversation = data.conversations.find(
+              (item) => !item.team && item.members.includes("alex"),
+            );
+            if (conversation) openChat(conversation.id);
+          }}
+        />
+      );
       break;
     case "settings":
       content = <DemoSettings view={location.view} />;
@@ -508,161 +523,181 @@ function Workspace() {
           />
         </header>
         <div className="min-h-0 flex-1 space-y-1 overflow-y-auto">
-          {location.space === "home" && (
-            <>
-              {link(
-                "Overview",
-                { space: "home", view: "overview" },
-                <House className="size-4 shrink-0" />,
-              )}
-              {chatGroup(
-                "Favorites",
-                data.conversations.filter((item) => item.favorite),
-              )}
-              {chatGroup(
-                "Teams",
-                data.conversations.filter((item) => item.team),
-                "team",
-              )}
-              {chatGroup(
-                "Chats",
-                data.conversations.filter((item) => !item.team),
-                "chat",
-              )}
-            </>
-          )}
-          {location.space === "pages" && (
-            <>
-              {data.pages.some((page) => page.favorite) && (
-                <>
-                  <h2 className="px-3 pt-3 text-muted-foreground">Favorites</h2>
-                  {data.pages
-                    .filter((page) => page.favorite)
-                    .map((page) => (
-                      <div key={page.id}>
-                        {link(page.title, {
-                          space: "pages",
-                          view: "all",
-                          selected: page.id,
-                        })}
-                      </div>
-                    ))}
-                </>
-              )}
-              {link("All pages", { space: "pages", view: "all" })}
-              {data.pages.map((page) => (
-                <div key={page.id} className="flex items-center">
-                  {link(page.title, {
-                    space: "pages",
-                    view: "all",
-                    selected: page.id,
-                  })}
-                  <Button
-                    variant="ghost"
-                    size="icon-xs"
-                    aria-label={`${page.favorite ? "Unfavorite" : "Favorite"} ${page.title}`}
-                    onClick={() =>
-                      setData((current) => ({
-                        ...current,
-                        pages: current.pages.map((item) =>
-                          item.id === page.id
-                            ? { ...item, favorite: !item.favorite }
-                            : item,
-                        ),
-                      }))
-                    }
-                  >
-                    <Star
-                      className={
-                        page.favorite ? "fill-current text-amber-500" : ""
-                      }
-                    />
-                  </Button>
-                </div>
-              ))}
-            </>
-          )}
-          {location.space === "sprints" &&
-            ["Board", "Backlog", "Tickets", "Sprints", "Versions"].map(
-              (label) =>
-                link(label === "Versions" ? "Fix versions" : label, {
-                  space: "sprints",
-                  view: label.toLowerCase(),
-                }),
-            )}
-          {location.space === "orb" && (
-            <>
-              <Button
-                variant="outline"
-                className="w-full"
-                onClick={() => {
-                  const sessionId = id();
-                  setData((current) => ({
-                    ...current,
-                    sessions: [
-                      ...current.sessions,
-                      { id: sessionId, name: "New conversation", messages: [] },
-                    ],
-                  }));
-                  navigate({ space: "orb", view: "chat", selected: sessionId });
-                }}
-              >
-                + New chat
-              </Button>
-
-              <div className="mt-3">
-                {link("Pull requests", { space: "orb", view: "pull-requests" })}
-              </div>
-              <h2 className="mt-4 px-2 py-2 text-muted-foreground">Chats</h2>
-              <div>
-                {data.sessions.map((session) =>
-                  link(session.name, {
-                    space: "orb",
-                    view: session.taskId ? "engineering" : "chat",
-                    selected: session.taskId ?? session.id,
-                  }),
+          <SidebarProvider
+            className="block min-h-0"
+            defaultOpen
+            keyboardShortcut={null}
+            cookieName={null}
+          >
+            {location.space === "home" && (
+              <>
+                {link("Overview", { space: "home", view: "overview" })}
+                {chatGroup(
+                  "Favorites",
+                  data.conversations.filter((item) => item.favorite),
                 )}
-              </div>
-            </>
-          )}
-          {location.space === "calls" && (
-            <>
-              <CallNavigation
-                events={data.events}
-                onOpen={openCall}
-                onFavorite={(eventId) =>
-                  setData((current) => ({
-                    ...current,
-                    events: current.events.map((event) =>
-                      event.id === eventId
-                        ? { ...event, favorite: !event.favorite }
-                        : event,
-                    ),
-                  }))
-                }
-              />
-            </>
-          )}
-          {location.space === "calendar" && (
-            <p className="px-2 text-muted-foreground">Your personal schedule</p>
-          )}
-          {location.space === "settings" && (
-            <>
-              {link(
-                "Profile",
-                { space: "settings", view: "profile" },
-                <UserRound className="size-4 shrink-0" />,
+                {chatGroup(
+                  "Teams",
+                  data.conversations.filter((item) => item.team),
+                  "team",
+                )}
+                {chatGroup(
+                  "Chats",
+                  data.conversations.filter((item) => !item.team),
+                  "chat",
+                )}
+              </>
+            )}
+            {location.space === "pages" && (
+              <>
+                {data.pages.some((page) => page.favorite) && (
+                  <SidebarHierarchy label="Favorites">
+                    {data.pages
+                      .filter((page) => page.favorite)
+                      .map((page) => (
+                        <div key={page.id}>
+                          {link(page.title, {
+                            space: "pages",
+                            view: "all",
+                            selected: page.id,
+                          })}
+                        </div>
+                      ))}
+                  </SidebarHierarchy>
+                )}
+                <SidebarHierarchy
+                  label="All pages"
+                  render={<button type="button" />}
+                  isActive={!location.selected}
+                  onNavigate={() => navigate({ space: "pages", view: "all" })}
+                >
+                  {data.pages.map((page) => (
+                    <div key={page.id} className="flex items-center">
+                      {link(page.title, {
+                        space: "pages",
+                        view: "all",
+                        selected: page.id,
+                      })}
+                      <Button
+                        variant="ghost"
+                        size="icon-xs"
+                        aria-label={`${page.favorite ? "Unfavorite" : "Favorite"} ${page.title}`}
+                        onClick={() =>
+                          setData((current) => ({
+                            ...current,
+                            pages: current.pages.map((item) =>
+                              item.id === page.id
+                                ? { ...item, favorite: !item.favorite }
+                                : item,
+                            ),
+                          }))
+                        }
+                      >
+                        <Star
+                          className={
+                            page.favorite ? "fill-current text-amber-500" : ""
+                          }
+                        />
+                      </Button>
+                    </div>
+                  ))}
+                </SidebarHierarchy>
+              </>
+            )}
+            {location.space === "sprints" &&
+              ["Board", "Backlog", "Tickets", "Sprints", "Versions"].map(
+                (label) =>
+                  link(label === "Versions" ? "Fix versions" : label, {
+                    space: "sprints",
+                    view: label.toLowerCase(),
+                  }),
               )}
-              {link(
-                "Repositories",
-                {
-                  space: "settings",
-                  view: "repositories",
-                },
-                <GitBranch className="size-4 shrink-0" />,
-              )}
-            </>
-          )}
+            {location.space === "orb" && (
+              <>
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  onClick={() => {
+                    const sessionId = id();
+                    setData((current) => ({
+                      ...current,
+                      sessions: [
+                        ...current.sessions,
+                        {
+                          id: sessionId,
+                          name: "New conversation",
+                          messages: [],
+                        },
+                      ],
+                    }));
+                    navigate({
+                      space: "orb",
+                      view: "chat",
+                      selected: sessionId,
+                    });
+                  }}
+                >
+                  + New chat
+                </Button>
+
+                <div className="mt-3">
+                  {link("Pull requests", {
+                    space: "orb",
+                    view: "pull-requests",
+                  })}
+                </div>
+                <SidebarHierarchy label="Chats">
+                  {data.sessions.map((session) =>
+                    link(session.name, {
+                      space: "orb",
+                      view: session.taskId ? "engineering" : "chat",
+                      selected: session.taskId ?? session.id,
+                    }),
+                  )}
+                </SidebarHierarchy>
+              </>
+            )}
+            {location.space === "calls" && (
+              <>
+                <CallNavigation
+                  events={data.events}
+                  onOpen={openCall}
+                  onFavorite={(eventId) =>
+                    setData((current) => ({
+                      ...current,
+                      events: current.events.map((event) =>
+                        event.id === eventId
+                          ? { ...event, favorite: !event.favorite }
+                          : event,
+                      ),
+                    }))
+                  }
+                />
+              </>
+            )}
+            {location.space === "calendar" && (
+              <p className="px-2 text-muted-foreground">
+                Your personal schedule
+              </p>
+            )}
+            {location.space === "settings" && (
+              <>
+                {link(
+                  "Profile",
+                  { space: "settings", view: "profile" },
+                  <UserRound className="size-4 shrink-0" />,
+                )}
+                {link(
+                  "Repositories",
+                  {
+                    space: "settings",
+                    view: "repositories",
+                  },
+                  <GitBranch className="size-4 shrink-0" />,
+                )}
+              </>
+            )}
+          </SidebarProvider>
         </div>
       </aside>
       <main className="demo-main">
@@ -930,135 +965,6 @@ function Workspace() {
     </div>
   );
 }
-function Home({ navigate }: { navigate: (location: Location) => void }) {
-  const { data } = useDemo();
-  const mine = data.tickets.filter(
-    (item) => item.assignee === "maya" && item.status !== "Done",
-  );
-  return (
-    <div className="space-y-6 p-4 sm:p-6">
-      <header>
-        <h1 className="type-page-title">
-          Hello, {data.people[0].name.split(" ")[0]}
-        </h1>
-        <p className="mt-2 text-muted-foreground">
-          Your priorities and what’s coming up, across your Teams.
-        </p>
-      </header>
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        {[
-          { label: "My open tickets", count: mine.length },
-          {
-            label: "In progress",
-            count: data.tickets.filter((item) => item.status === "In progress")
-              .length,
-          },
-          {
-            label: "Awaiting review",
-            count: data.tickets.filter((item) => item.status === "Review")
-              .length,
-          },
-          { label: "Sprints", count: data.sprints.length },
-        ].map((stat) => (
-          <button
-            key={stat.label}
-            className="rounded-lg border p-4 text-left hover:bg-accent/40"
-            onClick={() =>
-              navigate({
-                space: "sprints",
-                view: stat.label === "Sprints" ? "sprints" : "tickets",
-              })
-            }
-          >
-            <p className="type-caption text-muted-foreground">{stat.label}</p>
-            <p className="mt-3 text-3xl font-semibold">{stat.count}</p>
-          </button>
-        ))}
-      </div>
-      <div className="grid items-start gap-5 xl:grid-cols-[2fr_1fr]">
-        <div className="grid gap-5">
-          <section className="space-y-3 rounded-lg border p-4">
-            <h2 className="type-section-title">My tickets</h2>
-            {mine.map((ticket) => (
-              <button
-                key={ticket.id}
-                className="flex w-full items-center justify-between gap-3 rounded-lg p-3 text-left hover:bg-accent/40"
-                onClick={() =>
-                  navigate({
-                    space: "sprints",
-                    view: "tickets",
-                    selected: ticket.id,
-                  })
-                }
-              >
-                <span>
-                  <strong className="type-label block">{ticket.title}</strong>
-                  <span className="type-caption text-muted-foreground">
-                    {ticket.key} · Launch crew
-                  </span>
-                </span>
-                <Badge variant="outline">{ticket.status}</Badge>
-              </button>
-            ))}
-          </section>
-          <section className="space-y-3 rounded-lg border p-4">
-            <h2 className="type-section-title">Active sprints</h2>
-            {data.sprints.map((sprint) => (
-              <button
-                key={sprint.id}
-                className="demo-nav-link"
-                onClick={() => navigate({ space: "sprints", view: "board" })}
-              >
-                {sprint.name}
-                <span className="type-caption block text-muted-foreground">
-                  {
-                    data.tickets.filter(
-                      (item) =>
-                        item.sprint === sprint.id && item.status === "Done",
-                    ).length
-                  }{" "}
-                  completed · ends {sprint.end}
-                </span>
-              </button>
-            ))}
-          </section>
-        </div>
-        <div className="grid gap-5">
-          <section className="space-y-4 rounded-lg border p-4">
-            <h2 className="type-section-title">Coming up</h2>
-            {data.events.map((event) => (
-              <button
-                key={event.id}
-                className="demo-nav-link"
-                onClick={() => navigate({ space: "calendar", view: "all" })}
-              >
-                {event.title}
-                <span className="type-caption block text-muted-foreground">
-                  {event.date} · {event.time}
-                </span>
-              </button>
-            ))}
-          </section>
-          <section className="space-y-3 rounded-lg border p-4">
-            <h2 className="type-section-title">Stay informed</h2>
-            <p className="text-muted-foreground">
-              Alex shared the onboarding brief with Launch crew.
-            </p>
-            <Button
-              variant="outline"
-              onClick={() =>
-                navigate({ space: "pages", view: "all", selected: "brief" })
-              }
-            >
-              Read the brief
-            </Button>
-          </section>{" "}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function CallNavigation({
   events,
   onOpen,
