@@ -11,6 +11,8 @@
 }
 .demo-rail {
   min-height: 0;
+  /* Match the floating sidebar header's center: 8px margin + 1px border + 8px padding + 24px. */
+  padding-top: 21px;
 }
 .demo-sidebar {
   display: flex;
@@ -23,6 +25,11 @@
   border-radius: 0.75rem;
   background: var(--sidebar);
 }
+/* The sidebar already supplies its outer gutter; nested groups must not add another. */
+.demo-sidebar [data-sidebar="group"] {
+  padding-inline: 0;
+}
+
 .demo-nav-link {
   display: block;
   width: 100%;
