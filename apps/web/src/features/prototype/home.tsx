@@ -2,6 +2,7 @@ import { ArrowUpRight, CheckCircle2, Flag, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TicketStatusBadge } from "@/features/sprints/ticket-status-badge";
 import { useState, type ComponentProps } from "react";
+import { cn } from "cn";
 import {
   Dialog,
   DialogContent,
@@ -28,6 +29,19 @@ const dateLabel = (date: string) =>
     month: "short",
     day: "numeric",
   });
+
+/** Keep the dashboard's interactive cards visually consistent in both themes. */
+function DashboardCard({ className, ...props }: ComponentProps<"button">) {
+  return (
+    <button
+      {...props}
+      className={cn(
+        "group w-full cursor-pointer space-y-2 rounded-lg border bg-card p-4 text-left transition-colors duration-150 hover:border-ring/50 hover:bg-accent focus-visible:border-ring focus-visible:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none",
+        className,
+      )}
+    />
+  );
+}
 
 /** Dashboard presentation follows the product; all inputs remain fictional local data. */
 export default function DemoHome({
@@ -87,27 +101,23 @@ export default function DemoHome({
       </header>
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {stats.map((stat) => (
-          <button
+          <DashboardCard
             key={stat.label}
             onClick={() => navigate({ space: "sprints", view: stat.view })}
-            className="space-y-2 rounded-lg border bg-card p-4 text-left transition-colors hover:bg-accent/30 focus-visible:outline-2 focus-visible:outline-ring"
           >
             <p className="type-caption text-muted-foreground">{stat.label}</p>
             <p className="type-display tabular-nums">{stat.value}</p>
             <p className="type-caption text-muted-foreground">{stat.detail}</p>
-          </button>
+          </DashboardCard>
         ))}
       </div>
-      <button
-        onClick={() => setHistoryOpen(true)}
-        className="w-full space-y-2 rounded-lg border bg-card p-4 text-left transition-colors hover:bg-accent/30 focus-visible:outline-2 focus-visible:outline-ring"
-      >
+      <DashboardCard onClick={() => setHistoryOpen(true)}>
         <span className="type-title block">Completed work</span>
         <span className="type-display block">{completed.length}</span>
         <span className="type-caption text-muted-foreground">
           View your work history
         </span>
-      </button>
+      </DashboardCard>
       <Dialog open={historyOpen} onOpenChange={setHistoryOpen}>
         <DialogContent className="max-h-[85svh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
