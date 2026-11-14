@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { SlashCommands, isSlashMenuOpen } from "@/features/pages/block-menu";
 import Image from "@tiptap/extension-image";
 import { TaskItem, TaskList } from "@tiptap/extension-list";
-import { EditorContent, useEditor } from "@tiptap/react";
+import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
 import StarterKit from "@tiptap/starter-kit";
 import {
@@ -95,6 +95,13 @@ export function DemoEditor({
     },
   });
   editorRef.current = editor;
+  const plainParagraph = useEditorState({
+    editor,
+    selector: ({ editor: current }) =>
+      !!current &&
+      current.state.doc.childCount === 1 &&
+      current.state.doc.firstChild?.type.name === "paragraph",
+  });
   useEffect(() => {
     editor?.setEditable(!disabled);
   }, [editor, disabled]);
@@ -223,7 +230,7 @@ export function DemoEditor({
       )}
       <div className="relative">
         <EditorContent editor={editor} />
-        {onSend && empty && (
+        {onSend && empty && plainParagraph && (
           <span aria-hidden="true" className="demo-composer-placeholder">
             {label === "Message Orb"
               ? "Ask Orb anything…"

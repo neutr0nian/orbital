@@ -27,33 +27,37 @@ export function PagesList({
   const allFavorite = selected.every((page) => page.favorite);
   return (
     <div className="space-y-3">
-      {selected.length > 0 && (
-        <div
-          role="toolbar"
-          aria-label="Selected Page actions"
-          className="flex flex-wrap items-center gap-2 rounded-lg border p-2"
-        >
-          <span className="type-caption px-2">{selected.length} selected</span>
-          <Button variant="outline" onClick={() => onShare(ids)}>
-            <Share2 />
-            Share
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => onFavorite(ids, !allFavorite)}
+      <div className="h-10 min-w-0 overflow-x-auto">
+        {selected.length > 0 && (
+          <div
+            role="toolbar"
+            aria-label="Selected Page actions"
+            className="flex h-10 items-center gap-2 whitespace-nowrap"
           >
-            <Star />
-            {allFavorite ? "Remove favorites" : "Favorite"}
-          </Button>
-          <Button variant="outline" onClick={() => onRemove(ids)}>
-            <Trash2 />
-            Delete
-          </Button>
-          <Button variant="ghost" onClick={() => setSelection([])}>
-            Clear selection
-          </Button>
-        </div>
-      )}
+            <span className="type-caption px-2">
+              {selected.length} selected
+            </span>
+            <Button variant="outline" onClick={() => onShare(ids)}>
+              <Share2 />
+              Share
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => onFavorite(ids, !allFavorite)}
+            >
+              <Star />
+              {allFavorite ? "Remove favorites" : "Favorite"}
+            </Button>
+            <Button variant="outline" onClick={() => onRemove(ids)}>
+              <Trash2 />
+              Delete
+            </Button>
+            <Button variant="ghost" onClick={() => setSelection([])}>
+              Clear selection
+            </Button>
+          </div>
+        )}
+      </div>
       <div className="overflow-x-auto rounded-lg border">
         <table className="w-full text-left text-sm">
           <thead>
