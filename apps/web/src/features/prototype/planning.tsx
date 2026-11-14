@@ -34,6 +34,8 @@ export default function DemoPlanning({
   const [editing, setEditing] = useState(false);
   const [selection, setSelection] = useState<string[]>([]);
   const [sprint, setSprint] = useState("");
+  const boardSprint = sprint || data.sprints[0]?.id || "";
+  const selectedSprint = view === "board" ? boardSprint : sprint;
   const ticket = data.tickets.find((item) => item.id === selected);
   const change = (ticketId: string, patch: Partial<Ticket>) =>
     setData((current) => ({
@@ -134,7 +136,7 @@ export default function DemoPlanning({
   const tickets = data.tickets.filter(
     (item) =>
       (view !== "backlog" || item.status === "Backlog") &&
-      (!sprint || item.sprint === sprint),
+      (!selectedSprint || item.sprint === selectedSprint),
   );
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-5 p-4 sm:p-6">
@@ -152,11 +154,11 @@ export default function DemoPlanning({
       <div className="flex flex-wrap items-center gap-3">
         <OptionPicker
           label="Sprint filter"
-          className="w-56"
-          value={sprint}
+          className="w-56 max-w-full"
+          value={selectedSprint}
           onChange={setSprint}
           options={[
-            { value: "", label: "All sprints" },
+            ...(view === "board" ? [] : [{ value: "", label: "All sprints" }]),
             ...data.sprints.map((item) => ({
               value: item.id,
               label: item.name,

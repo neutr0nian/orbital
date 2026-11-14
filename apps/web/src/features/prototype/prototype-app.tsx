@@ -1,4 +1,6 @@
 import { SidebarToggleButton } from "@/components/ui/sidebar-toggle-button";
+import { KeyboardShortcutsDialog } from "@/components/layout/keyboard-shortcuts-dialog";
+import { ConversationSidebarAvatar } from "@/features/chat/conversation-sidebar-avatar";
 import { useIsMobile } from "@/hooks/use-mobile";
 import {
   DropdownMenu,
@@ -40,6 +42,8 @@ import {
   GitBranch,
   Phone,
   History,
+  Search,
+  Keyboard,
 } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 const DemoCalls = lazy(() => import("./calls"));
@@ -84,6 +88,7 @@ function Workspace() {
     else setSidebarOpen((value) => !value);
   };
   const [search, setSearch] = useState(false);
+  const [shortcuts, setShortcuts] = useState(false);
   const [query, setQuery] = useState("");
   const [panelSession, setPanelSession] = useState<string>();
   const [panel, setPanel] = useState(false);
@@ -114,6 +119,21 @@ function Workspace() {
   }, []);
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing) return;
+      const target = event.target;
+      const editing =
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          !!target.closest("input, textarea, select, [contenteditable=true]"));
+      if (
+        !editing &&
+        (event.metaKey || event.ctrlKey) &&
+        event.key.toLowerCase() === "b"
+      ) {
+        event.preventDefault();
+        if (isMobile) setMobile((value) => !value);
+        else setSidebarOpen((value) => !value);
+      }
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         setSearch((value) => !value);
@@ -125,7 +145,7 @@ function Workspace() {
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, []);
+  }, [isMobile]);
   const consume = useCallback(() => setPrompt(undefined), []);
   const askOrb = (text: string) => {
     setPrompt(text);
@@ -165,7 +185,7 @@ function Workspace() {
   ) => (
     <section className="mt-5 space-y-1">
       <div className="flex items-center">
-        <h2 className="type-body flex-1 px-2 py-2 text-muted-foreground">
+        <h2 className="flex-1 px-2 py-2 text-[13px] font-medium text-sidebar-foreground/70">
           {title}
         </h2>
         {create && (
@@ -180,7 +200,7 @@ function Workspace() {
         )}
       </div>
       {!items.length && (
-        <p className="type-caption px-4 py-2 text-muted-foreground">
+        <p className="type-caption px-2 py-2 text-muted-foreground">
           No {title.toLowerCase()} yet.
         </p>
       )}
@@ -194,7 +214,7 @@ function Workspace() {
             onClick={() => openChat(item.id)}
           >
             {
-              <ProfileAvatar
+              <ConversationSidebarAvatar
                 name={item.name}
                 image={
                   item.team
@@ -205,7 +225,6 @@ function Workspace() {
                           item.members.find((member) => member !== "maya"),
                       )?.image
                 }
-                size="sm"
               />
             }
             <span className="truncate">{item.name}</span>
@@ -371,6 +390,7 @@ function Workspace() {
       className={`demo-workspace ${sidebarOpen ? "" : "is-sidebar-collapsed"}`}
     >
       {confirmation}
+      <KeyboardShortcutsDialog open={shortcuts} onOpenChange={setShortcuts} />
       <nav className={`demo-rail ${spaceRailClassName}`} aria-label="Spaces">
         {spaces.map((space) => (
           <SpaceRailItem
@@ -425,6 +445,9 @@ function Workspace() {
               <DropdownMenuItem onClick={() => setDialog("feedback")}>
                 Share feedback
               </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setShortcuts(true)}>
+                <Keyboard /> Keyboard shortcuts
+              </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() =>
                   confirm(
@@ -467,8 +490,17 @@ function Workspace() {
           <h2 className="type-title capitalize">
             {location.space === "orb" ? "Orb" : location.space}
           </h2>
-          <SidebarToggleButton
+          <Button
+            variant="ghost"
+            size="icon-sm"
             className="ml-auto"
+            aria-label="Search or ask Orb"
+            title="Search or ask Orb (⌘K / Ctrl K)"
+            onClick={() => setSearch(true)}
+          >
+            <Search />
+          </Button>
+          <SidebarToggleButton
             aria-label="Collapse sidebar"
             aria-expanded={isMobile ? mobile : sidebarOpen}
             aria-controls="demo-workspace-sidebar"
@@ -507,7 +539,7 @@ function Workspace() {
                   {data.pages
                     .filter((page) => page.favorite)
                     .map((page) => (
-                      <div key={page.id} className="pl-4">
+                      <div key={page.id}>
                         {link(page.title, {
                           space: "pages",
                           view: "all",
@@ -519,7 +551,7 @@ function Workspace() {
               )}
               {link("All pages", { space: "pages", view: "all" })}
               {data.pages.map((page) => (
-                <div key={page.id} className="flex items-center pl-4">
+                <div key={page.id} className="flex items-center">
                   {link(page.title, {
                     space: "pages",
                     view: "all",
@@ -582,7 +614,7 @@ function Workspace() {
                 {link("Pull requests", { space: "orb", view: "pull-requests" })}
               </div>
               <h2 className="mt-4 px-2 py-2 text-muted-foreground">Chats</h2>
-              <div className="pl-4">
+              <div>
                 {data.sessions.map((session) =>
                   link(session.name, {
                     space: "orb",
@@ -651,16 +683,17 @@ function Workspace() {
             >
               <ArrowLeft />
             </Button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className={sidebarOpen ? "md:hidden" : undefined}
+              aria-label="Search or ask Orb"
+              onClick={() => setSearch(true)}
+            >
+              <Search />
+            </Button>
           </div>
-          <Button
-            variant="outline"
-            className="w-full min-w-0 justify-start text-muted-foreground"
-            onClick={() => setSearch(true)}
-          >
-            <OrbIcon className="size-4" />
-            <span className="truncate">Search anything or ask Orb</span>
-            <kbd className="ml-auto hidden sm:block">⌘K</kbd>
-          </Button>
+          <div />
           <div className="flex items-center justify-end gap-2">
             <Badge variant="outline" className="hidden sm:inline-flex">
               Design demo
@@ -1058,7 +1091,9 @@ function CallNavigation({
   }
   const renderGroup = (title: string, items: typeof events) => (
     <section key={title} className="mt-4 space-y-1">
-      <h2 className="type-body px-2 py-2 text-muted-foreground">{title}</h2>
+      <h2 className="px-2 py-2 text-[13px] font-medium text-sidebar-foreground/70">
+        {title}
+      </h2>
       {items.length === 0 && (
         <p className="type-caption px-4 py-2 text-muted-foreground">
           No favorites yet.
@@ -1070,7 +1105,7 @@ function CallNavigation({
           className="group flex items-center gap-1 rounded-md hover:bg-accent/40"
         >
           <button
-            className="demo-nav-link demo-nav-link-icon min-w-0 flex-1 gap-2 pl-4"
+            className="demo-nav-link demo-nav-link-icon min-w-0 flex-1 gap-2"
             onClick={onOpen}
           >
             <Phone className="size-4 shrink-0 text-muted-foreground" />
