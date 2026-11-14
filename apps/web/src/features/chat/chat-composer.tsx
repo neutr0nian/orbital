@@ -47,6 +47,7 @@ export function ChatComposer({
   onChange,
   imageScope,
   onUploadingChange,
+  autoFocus = false,
 }: {
   reply: boolean;
   conversationId?: string;
@@ -64,6 +65,7 @@ export function ChatComposer({
   onChange?: (draft: ChatDraft) => void;
   imageScope?: ImageScope;
   onUploadingChange?: (uploading: boolean) => void;
+  autoFocus?: boolean;
 }) {
   const composerId = useId();
   const identity = JSON.stringify({
@@ -188,6 +190,11 @@ export function ChatComposer({
       ordered: !!e?.isActive("orderedList"),
     }),
   });
+  useEffect(() => {
+    if (!autoFocus || !editor || disabled) return;
+    const frame = requestAnimationFrame(() => editor.commands.focus("end"));
+    return () => cancelAnimationFrame(frame);
+  }, [autoFocus, editor, disabled]);
   useEffect(() => {
     if (!editor) return;
     if (pending) restoreFocus.current = editor.isFocused;
@@ -348,7 +355,7 @@ export function ChatComposer({
                   : "max-h-48 overflow-y-auto"
               }
             />
-            {state?.empty && (
+            {state?.empty && !state.bullet && !state.ordered && (
               <span className="type-body pointer-events-none absolute top-1 right-1 left-1 truncate text-muted-foreground">
                 {placeholder ??
                   (reply ? "Reply in thread…" : "Write a message…")}

@@ -1,4 +1,5 @@
 import { LoadingSkeleton } from "@/components/loading";
+import { WorkHistory } from "./work-history";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { TicketStatusBadge } from "@/features/sprints/ticket-status-badge";
@@ -118,9 +119,10 @@ export default function HomePage() {
                   to: "/sprints" as const,
                 },
               ].map((item) => (
-                <div
+                <Link
                   key={item.label}
-                  className="space-y-2 rounded-lg border bg-card p-4"
+                  to={item.to}
+                  className="space-y-2 rounded-lg border bg-card p-4 transition-colors hover:bg-accent/30 focus-visible:outline-2 focus-visible:outline-ring"
                 >
                   <p className="type-caption text-muted-foreground">
                     {item.label}
@@ -129,9 +131,10 @@ export default function HomePage() {
                   <p className="type-caption text-muted-foreground">
                     {item.detail}
                   </p>
-                </div>
+                </Link>
               ))}
             </div>
+            <WorkHistory />
             <div className="grid min-w-0 gap-4 xl:grid-cols-3">
               <div className="min-w-0 space-y-4 xl:col-span-2">
                 <section

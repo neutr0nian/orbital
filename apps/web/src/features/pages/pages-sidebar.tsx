@@ -29,7 +29,7 @@ export function PagesSidebar() {
         {pages.data?.map((page) => (
           <SidebarMenuItem key={page.id}>
             <SidebarMenuButton
-              className="pl-6 font-normal text-sidebar-foreground data-active:font-medium"
+              className="pl-2 font-normal text-sidebar-foreground data-active:font-medium"
               isActive={path === `/pages/${page.id}`}
               render={<Link to="/pages/$pageId" params={{ pageId: page.id }} />}
               title={page.title}

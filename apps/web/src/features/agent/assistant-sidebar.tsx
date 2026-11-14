@@ -64,7 +64,7 @@ export function AssistantSidebar() {
               <SidebarMenuItem key={session.id}>
                 <SidebarMenuButton
                   isActive={search.assistantSession === session.id}
-                  className="pl-6 font-normal text-sidebar-foreground data-active:font-medium"
+                  className="pl-2 font-normal text-sidebar-foreground data-active:font-medium"
                   title={session.title}
                   render={
                     <Link

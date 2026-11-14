@@ -10,10 +10,10 @@ import { AssistantPanel } from "@/features/agent/assistant-panel";
 import { CallsProvider } from "@/features/calls/calls-provider";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, Navigate, Outlet, useNavigate } from "@tanstack/react-router";
-import { LogOut, Moon, Settings, Shield } from "lucide-react";
+import { Keyboard, LogOut, Moon, Settings, Shield } from "lucide-react";
+import { KeyboardShortcutsDialog } from "./keyboard-shortcuts-dialog";
 import { useState } from "react";
 
-import { GlobalSearch } from "@/components/layout/global-search";
 import {
   SpaceRail,
   WorkspaceHeaderNavigation,
@@ -44,6 +44,7 @@ import { useTheme } from "@/lib/theme";
 
 export default function AppShell() {
   const [dark, setDark] = useTheme();
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const { data: session, isPending, error, refetch } = authClient.useSession();
   const navigate = useNavigate();
   const cache = useQueryClient();
@@ -131,6 +132,12 @@ export default function AppShell() {
                               Settings
                             </DropdownMenuItem>
                             <AdminMenuItem />
+                            <DropdownMenuItem
+                              onClick={() => setShortcutsOpen(true)}
+                            >
+                              <Keyboard />
+                              Keyboard shortcuts
+                            </DropdownMenuItem>
                             <DropdownMenuCheckboxItem
                               indicator="switch"
                               className="pr-10"
@@ -167,7 +174,7 @@ export default function AppShell() {
                       <div className="flex items-center gap-1">
                         <WorkspaceHeaderNavigation />
                       </div>
-                      <GlobalSearch />
+                      <div aria-hidden="true" />
                       <div className="flex items-center justify-end gap-2">
                         <Badge
                           variant="outline"
@@ -185,6 +192,10 @@ export default function AppShell() {
                     </div>
                   </SidebarInset>
                   <AssistantPanel />
+                  <KeyboardShortcutsDialog
+                    open={shortcutsOpen}
+                    onOpenChange={setShortcutsOpen}
+                  />
                 </SidebarProvider>
               </TooltipProvider>
             </AssistantEntryProvider>

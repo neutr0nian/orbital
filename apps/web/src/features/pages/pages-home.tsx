@@ -1,6 +1,7 @@
 import { LoadingSkeleton, OrbitalLoader } from "@/components/loading";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -28,6 +29,9 @@ export default function PagesHome() {
   const navigate = useNavigate();
   const [deleting, setDeleting] = useState<Page | null>(null);
   const [sharing, setSharing] = useState<Page | null>(null);
+  const [selection, setSelection] = useState<string[]>([]);
+  const [bulkDeleting, setBulkDeleting] = useState(false);
+  const [shareQueue, setShareQueue] = useState<Page[]>([]);
   const list = useQuery({
     queryKey: ["pages", "list"],
     queryFn: () => pagesApi<Page[]>(),
@@ -49,9 +53,28 @@ export default function PagesHome() {
     },
   });
   const rows = list.data;
+  const selected = (rows ?? []).filter((page) => selection.includes(page.id));
+  const owned = selected.filter((page) => page.role === "owner");
+  const bulkRemove = useMutation({
+    mutationFn: async () => {
+      const results = await Promise.allSettled(
+        owned.map((page) => pagesApi(`/${page.id}`, "DELETE")),
+      );
+      const removed = owned
+        .filter((_, index) => results[index].status === "fulfilled")
+        .map((page) => page.id);
+      setSelection((current) => current.filter((id) => !removed.includes(id)));
+      await cache.invalidateQueries({ queryKey: ["pages"] });
+      if (results.some((result) => result.status === "rejected"))
+        throw new Error(
+          "Some Pages could not be deleted. Your remaining selection is ready to retry.",
+        );
+    },
+    onSuccess: () => setBulkDeleting(false),
+  });
   return (
-    <div className="space-y-6 p-6">
-      <div className="flex flex-wrap items-center justify-end gap-4">
+    <div className="relative space-y-6 p-6">
+      <div className="flex h-8 items-center justify-end gap-4">
         <Button
           disabled={create.isPending}
           onClick={() => create.mutate("Untitled")}
@@ -82,11 +105,64 @@ export default function PagesHome() {
           </Button>
         </div>
       )}
+      {selected.length > 0 && (
+        <div
+          role="toolbar"
+          aria-label="Selected Page actions"
+          className="absolute top-6 right-36 left-6 flex h-8 items-center gap-2 overflow-x-auto whitespace-nowrap"
+        >
+          <span className="type-caption px-2">{selected.length} selected</span>
+          <Button
+            variant="outline"
+            disabled={!owned.length}
+            onClick={() => {
+              setSharing(owned[0]);
+              setShareQueue(owned.slice(1));
+            }}
+          >
+            <Share2 />
+            Share{owned.length > 1 ? " selected Pages" : ""}
+          </Button>
+          <Button
+            variant="outline"
+            disabled={!owned.length}
+            onClick={() => {
+              bulkRemove.reset();
+              setBulkDeleting(true);
+            }}
+          >
+            <Trash2 />
+            Delete
+          </Button>
+          <Button variant="ghost" onClick={() => setSelection([])}>
+            Clear selection
+          </Button>
+          {owned.length !== selected.length && (
+            <span className="sr-only">
+              Only Pages you own can be shared or deleted.
+            </span>
+          )}
+        </div>
+      )}
       <div className="rounded-lg border">
         <Table className="min-w-[640px]">
           <TableCaption className="sr-only">Pages you can access</TableCaption>
           <TableHeader>
             <TableRow>
+              <TableHead className="w-10">
+                <Checkbox
+                  aria-label="Select all Pages"
+                  checked={!!rows?.length && selected.length === rows.length}
+                  indeterminate={
+                    selected.length > 0 && selected.length < (rows?.length ?? 0)
+                  }
+                  onCheckedChange={(checked) =>
+                    setSelection(
+                      checked ? (rows ?? []).map((page) => page.id) : [],
+                    )
+                  }
+                />
+              </TableHead>
               <TableHead>Page</TableHead>
               <TableHead>Owner</TableHead>
               <TableHead>Access</TableHead>
@@ -100,7 +176,7 @@ export default function PagesHome() {
             {list.isPending && (
               <TableRow>
                 <TableCell
-                  colSpan={5}
+                  colSpan={6}
                   className="py-10 text-center text-muted-foreground"
                 >
                   <LoadingSkeleton variant="table" label="Loading pages" />
@@ -110,7 +186,7 @@ export default function PagesHome() {
             {!list.isPending && !rows?.length && !list.isError && (
               <TableRow>
                 <TableCell
-                  colSpan={5}
+                  colSpan={6}
                   className="py-10 text-center text-muted-foreground"
                 >
                   No pages yet. Create your first page.
@@ -119,6 +195,19 @@ export default function PagesHome() {
             )}
             {rows?.map((page) => (
               <TableRow key={page.id}>
+                <TableCell>
+                  <Checkbox
+                    aria-label={`Select ${page.title}`}
+                    checked={selection.includes(page.id)}
+                    onCheckedChange={(checked) =>
+                      setSelection((current) =>
+                        checked
+                          ? [...current, page.id]
+                          : current.filter((id) => id !== page.id),
+                      )
+                    }
+                  />
+                </TableCell>
                 <TableCell>
                   <Link
                     to="/pages/$pageId"
@@ -176,13 +265,54 @@ export default function PagesHome() {
       </div>
       {sharing && (
         <PageShareDialog
+          key={sharing.id}
           id={sharing.id}
           open
           onOpenChange={(open) => {
-            if (!open) setSharing(null);
+            if (!open) {
+              setSharing(shareQueue[0] ?? null);
+              setShareQueue((current) => current.slice(1));
+            }
           }}
         />
       )}
+      <Dialog
+        open={bulkDeleting}
+        onOpenChange={(open) => {
+          if (!bulkRemove.isPending) setBulkDeleting(open);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete {owned.length} Pages?</DialogTitle>
+            <DialogDescription>
+              This permanently deletes the selected Pages you own and their
+              content for everyone.
+            </DialogDescription>
+          </DialogHeader>
+          {bulkRemove.error && (
+            <p role="alert" className="type-body text-destructive">
+              {bulkRemove.error.message}
+            </p>
+          )}
+          <div className="flex justify-end gap-2">
+            <Button
+              variant="outline"
+              disabled={bulkRemove.isPending}
+              onClick={() => setBulkDeleting(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={bulkRemove.isPending || !owned.length}
+              onClick={() => bulkRemove.mutate()}
+            >
+              {bulkRemove.isPending ? "Deleting…" : "Delete Pages"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
       <Dialog
         open={!!deleting}
         onOpenChange={(open) => {

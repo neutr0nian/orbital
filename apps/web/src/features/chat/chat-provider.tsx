@@ -1,6 +1,5 @@
 import { SidebarHierarchy } from "@/components/layout/sidebar-hierarchy";
 import { LoadingSkeleton, OrbitalLoader } from "@/components/loading";
-import { ProfileAvatar } from "@/components/profile-avatar";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -27,6 +26,7 @@ import {
   useSearch,
 } from "@tanstack/react-router";
 import { Plus, Star } from "lucide-react";
+import { ConversationSidebarAvatar } from "./conversation-sidebar-avatar";
 import {
   createContext,
   useContext,
@@ -161,7 +161,7 @@ function ConversationGroup({
             </li>
           )}
           {!list.isPending && !list.isError && !list.data?.some(matches) && (
-            <li className="type-caption pl-12 pr-2 py-2 font-normal text-muted-foreground">
+            <li className="type-caption px-2 py-2 font-normal text-muted-foreground">
               {kind === "favorites"
                 ? "No favorites yet."
                 : kind === "team"
@@ -173,7 +173,7 @@ function ConversationGroup({
             return (
               <SidebarMenuItem key={c.id}>
                 <SidebarMenuButton
-                  className="pl-6 pr-8 font-normal text-sidebar-foreground data-active:font-medium"
+                  className="pl-2 pr-8 font-normal text-sidebar-foreground data-active:font-medium"
                   isActive={
                     pathname === "/chat" && search.conversation === c.id
                   }
@@ -181,9 +181,7 @@ function ConversationGroup({
                   onClick={() => setOpenMobile(false)}
                   title={`${c.name} · ${c.kind === "team" ? "Team" : "Chat"}${c.unreadCount ? ` · ${c.unreadCount} unread` : ""}`}
                 >
-                  {c.kind !== "team" && (
-                    <ProfileAvatar name={c.name} image={c.image} size="sm" />
-                  )}
+                  <ConversationSidebarAvatar name={c.name} image={c.image} />
                   <span className="min-w-0 flex-1 truncate">{c.name}</span>
                   {c.unreadCount > 0 && (
                     <>

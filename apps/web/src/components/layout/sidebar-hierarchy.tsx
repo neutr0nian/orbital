@@ -67,7 +67,7 @@ export function SidebarHierarchy({
             </div>
           ) : (
             <SidebarMenuButton
-              className={`gap-1 text-xs font-medium text-sidebar-foreground/70 ${action ? "pr-10" : ""}`}
+              className={`gap-1 text-[13px] font-medium text-sidebar-foreground/70 ${action ? "pr-10" : ""}`}
               render={<CollapsibleTrigger />}
             >
               <span className="truncate">{label}</span>

@@ -32,6 +32,7 @@ import {
   LayoutGrid,
   MessageSquare,
   Rocket,
+  Search,
   Users,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -46,7 +47,7 @@ const destinations = [
   { name: "Tickets", to: "/sprints/tickets", icon: FileText },
   { name: "Fix versions", to: "/sprints/versions", icon: Rocket },
 ] as const;
-export function GlobalSearch() {
+export function GlobalSearch({ compact = false }: { compact?: boolean }) {
   const assistant = useAssistantEntry();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
@@ -190,20 +191,38 @@ export function GlobalSearch() {
     <>
       <div className="min-w-0">
         <Button
-          variant="outline"
-          className="h-9 w-full min-w-0 justify-start gap-2 bg-muted/20 text-muted-foreground hover:bg-accent/40"
+          variant={compact ? "ghost" : "outline"}
+          size={compact ? "icon-sm" : "default"}
+          className={
+            compact
+              ? "shrink-0 text-muted-foreground"
+              : "h-9 w-full min-w-0 justify-start gap-2 bg-muted/20 text-muted-foreground hover:bg-accent/40"
+          }
+          title="Search or ask Orb (⌘K / Ctrl K)"
           aria-label="Search or ask Orb"
           onClick={() => changeOpen(true)}
           aria-keyshortcuts="Meta+K Control+K"
         >
-          <OrbIcon className="size-4 shrink-0" />
-          <span className="truncate">
-            <span className="sm:hidden">Search or ask Orb</span>
-            <span className="hidden sm:inline">Search anything or ask Orb</span>
-          </span>
-          <kbd className="type-caption ml-auto hidden shrink-0 px-1 sm:inline">
-            {navigator.platform.toLowerCase().includes("mac") ? "⌘K" : "Ctrl K"}
-          </kbd>
+          {compact ? (
+            <Search className="size-4" />
+          ) : (
+            <OrbIcon className="size-4 shrink-0" />
+          )}
+          {!compact && (
+            <>
+              <span className="truncate">
+                <span className="sm:hidden">Search or ask Orb</span>
+                <span className="hidden sm:inline">
+                  Search anything or ask Orb
+                </span>
+              </span>
+              <kbd className="type-caption ml-auto hidden shrink-0 px-1 sm:inline">
+                {navigator.platform.toLowerCase().includes("mac")
+                  ? "⌘K"
+                  : "Ctrl K"}
+              </kbd>
+            </>
+          )}
         </Button>
       </div>
       <Dialog open={open} onOpenChange={changeOpen}>

@@ -5,6 +5,18 @@ import { z } from "zod";
 import { auth } from "./auth.js";
 import { callAccessSql } from "./calls.js";
 export async function homeRoutes(app: FastifyInstance) {
+  app.get("/api/home/work-history", async (req, reply) => {
+    const session = await auth.api.getSession({
+      headers: fromNodeHeaders(req.headers),
+    });
+    if (!session)
+      return reply.code(401).send({ error: "Sign in to view work history." });
+    const result = await pool.query(
+      `SELECT DISTINCT ON (c.ticket_id) c.ticket_id AS "ticketId",c.team_id AS "teamId",c.title,c.number,c.points,c.completed_at AS "completedAt",c.sprint_id AS "sprintId",s.name AS "sprintName" FROM ticket_completions c JOIN team_members tm ON tm.team_id=c.team_id AND tm.user_id=$1 JOIN sprint_tickets t ON t.id=c.ticket_id LEFT JOIN sprints s ON s.id=c.sprint_id WHERE c.assignee_id=$1 ORDER BY c.ticket_id,c.completed_at DESC,c.id DESC`,
+      [session.user.id],
+    );
+    return { items: result.rows };
+  });
   app.get<{ Querystring: { day?: string; timezone?: string } }>(
     "/api/home",
     async (req, reply) => {

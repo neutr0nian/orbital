@@ -115,6 +115,15 @@ function SidebarProvider({
   React.useEffect(() => {
     if (!keyboardShortcut) return;
     const handleKeyDown = (event: KeyboardEvent) => {
+      const target = event.target;
+      if (
+        event.defaultPrevented ||
+        event.isComposing ||
+        (target instanceof HTMLElement &&
+          (target.isContentEditable ||
+            target.closest("input, textarea, select")))
+      )
+        return;
       if (
         keyboardShortcut &&
         event.key === keyboardShortcut &&

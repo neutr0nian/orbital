@@ -18,7 +18,6 @@ import ReactDOM from "react-dom/client";
 import { LoadingSkeleton, OrbitalLoader } from "@/components/loading";
 import { AuthPage } from "@/features/auth/auth-page";
 import "./styles.css";
-const PrototypeApp = lazy(() => import("./features/prototype/prototype-app"));
 const SettingsPage = lazy(() => import("./features/access/settings-page"));
 const AdminPage = lazy(() => import("./features/access/admin-page"));
 const LandingPage = lazy(() => import("./features/landing/landing-page"));
@@ -319,13 +318,7 @@ const router = createRouter({
     createRoute({
       getParentRoute: () => rootRoute,
       path: "/demo",
-      component: () => (
-        <Suspense
-          fallback={<LoadingSkeleton variant="chat" label="Loading demo" />}
-        >
-          <PrototypeApp />
-        </Suspense>
-      ),
+      component: () => <Navigate to="/" replace />,
     }),
     landingRoute,
     loginRoute,

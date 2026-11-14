@@ -36,6 +36,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { spaces } from "./app-spaces";
 import { HistoryNavigation } from "./history-navigation";
 import { SpaceRailItem, spaceRailClassName } from "./space-rail-item";
+import { GlobalSearch } from "./global-search";
 
 type SpaceId = (typeof spaces)[number]["id"];
 type Path =
@@ -144,7 +145,7 @@ export function SpaceRail({ footer }: { footer?: ReactNode }) {
       <div className="w-14 shrink-0" aria-hidden="true" />
       <nav
         aria-label="Spaces"
-        className={`fixed inset-y-0 left-0 z-40 ${spaceRailClassName}`}
+        className={`fixed inset-y-0 left-0 z-40 ${spaceRailClassName} md:pt-4`}
       >
         {spaces.map((space) => (
           <SpaceRailItem
@@ -185,7 +186,10 @@ export function SpaceSidebarHeader() {
   return (
     <div className="flex min-w-0 items-center justify-between gap-2 px-2">
       <span className="type-title truncate">{current.name}</span>
-      <SidebarTrigger className="shrink-0" />
+      <div className="flex shrink-0 items-center gap-1">
+        <GlobalSearch compact />
+        <SidebarTrigger className="shrink-0" />
+      </div>
     </div>
   );
 }
@@ -222,7 +226,7 @@ export function SpaceSidebarContent() {
   return (
     <>
       <SidebarGroup>
-        {current.id !== "home" && (
+        {current.id !== "home" && current.id !== "sprints" && (
           <SidebarGroupLabel>{current.name}</SidebarGroupLabel>
         )}
         <SidebarGroupContent>
@@ -230,7 +234,7 @@ export function SpaceSidebarContent() {
             {navigation[current.id].map((item) => (
               <SidebarMenuItem key={item.to}>
                 <SidebarMenuButton
-                  className={current.id === "sprints" ? "pl-6" : undefined}
+                  className="pl-2"
                   isActive={
                     path === item.to ||
                     (item.to === "/sprints/tickets" &&

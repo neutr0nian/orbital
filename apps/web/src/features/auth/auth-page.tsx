@@ -108,7 +108,7 @@ export function AuthPage({ mode }: { mode: "login" | "signup" }) {
                 {signup
                   ? joined
                     ? "You’re on the list."
-                    : "Join the waitlist"
+                    : "Signup"
                   : "Log in"}
               </h1>
             </CardTitle>

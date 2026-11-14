@@ -43,8 +43,7 @@ export function SidePanel({
     <Sheet
       open={open}
       modal={modal}
-      onOpenChange={(next, details) => {
-        if (!modal && details.reason === "outside-press") return;
+      onOpenChange={(next) => {
         onOpenChange(next);
       }}
     >

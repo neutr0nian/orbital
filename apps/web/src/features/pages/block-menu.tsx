@@ -155,7 +155,8 @@ const BlockMenu = forwardRef<MenuHandle, MenuProps>((props, ref) => {
           );
           return true;
         }
-        if (event.key === "Enter") {
+        if (event.key === "Enter" || (event.key === "Tab" && !event.shiftKey)) {
+          event.preventDefault();
           props.command(
             props.items[Math.min(selected, props.items.length - 1)],
           );

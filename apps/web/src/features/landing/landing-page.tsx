@@ -3,7 +3,7 @@ import { OrbitalBackground } from "@/components/orbital-background";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/lib/theme";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Moon, Orbit, Sun } from "lucide-react";
+import { Moon, Orbit, Sun } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { scrollToElement } from "@/lib/scroll-to-element";
 import { FeatureShowcase } from "./feature-showcase";
@@ -20,7 +20,7 @@ function StartOrbitingButton({
     <Button
       size={size}
       className={className}
-      render={<Link to="/demo" />}
+      render={<Link to="/signup" />}
       nativeButton={false}
     >
       Start orbiting
@@ -60,10 +60,10 @@ export default function LandingPage() {
           </Button>
           <Button
             variant="ghost"
-            render={<Link to="/demo" />}
+            render={<Link to="/login" />}
             nativeButton={false}
           >
-            Open demo
+            Log in
           </Button>
           <StartOrbitingButton className="hidden sm:inline-flex" />
         </div>
@@ -171,14 +171,6 @@ export default function LandingPage() {
         <p className="type-caption text-muted-foreground">
           Space for people. Context for work.
         </p>
-        <Button
-          variant="link"
-          render={<Link to="/demo" />}
-          nativeButton={false}
-        >
-          Open workspace
-          <ArrowUpRight />
-        </Button>
       </footer>
     </div>
   );

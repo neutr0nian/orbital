@@ -16,6 +16,17 @@ import {
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { organization, session, user } from "./auth-schema.js";
+export const ticketCompletions = pgTable("ticket_completions", {
+  id: uuid().defaultRandom().primaryKey(),
+  ticketId: uuid().notNull(),
+  teamId: uuid().notNull(),
+  assigneeId: text(),
+  sprintId: uuid(),
+  title: text().notNull(),
+  number: integer().notNull(),
+  points: integer(),
+  completedAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+});
 const bytea = customType<{ data: Buffer; driverData: Buffer }>({
   dataType: () => "bytea",
 });

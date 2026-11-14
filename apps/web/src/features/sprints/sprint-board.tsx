@@ -1,5 +1,6 @@
 import { Plus } from "lucide-react";
 import { ProfileAvatar } from "@/components/profile-avatar";
+import { TicketPriorityBadge } from "@/components/ticket-priority-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -114,7 +115,7 @@ function BoardTicket({
         event.dataTransfer.setData("text/plain", ticket.id);
         event.dataTransfer.effectAllowed = "move";
       }}
-      className="cursor-grab space-y-3 rounded-lg border bg-card p-3 active:cursor-grabbing"
+      className="cursor-grab space-y-3 rounded-lg border bg-card p-3 transition-colors hover:bg-accent/30 focus-within:bg-accent/30 active:cursor-grabbing"
     >
       <p className="type-caption text-muted-foreground">ORB-{ticket.number}</p>
       <div className="flex items-start gap-2">
@@ -127,9 +128,7 @@ function BoardTicket({
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant="outline">{ticket.type}</Badge>
-        <span className="type-caption text-muted-foreground">
-          {ticket.priority}
-        </span>
+        <TicketPriorityBadge priority={ticket.priority} />
         {ticket.points !== null && (
           <span className="type-caption text-muted-foreground">
             {ticket.points} pts

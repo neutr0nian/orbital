@@ -89,8 +89,17 @@ export default function SprintsPage({
     refetchInterval: 10000,
   });
   const filter = search.q ?? "";
-  const [sprint, setSprint] = useState(search.sprint ?? "all");
-  useEffect(() => setSprint(search.sprint ?? "all"), [search.sprint, teamId]);
+  const defaultSprint =
+    view === "board"
+      ? (state.data?.sprints.find((item) => item.status === "active")?.id ??
+        state.data?.sprints[0]?.id ??
+        "none")
+      : "all";
+  const [sprint, setSprint] = useState(search.sprint ?? defaultSprint);
+  useEffect(
+    () => setSprint(search.sprint ?? defaultSprint),
+    [search.sprint, teamId, defaultSprint],
+  );
   const [editing, setEditing] = useState<Editing | null>(null),
     [deleting, setDeleting] = useState<{ kind: Kind; item: Item } | null>(null);
   const query = new URLSearchParams();
@@ -202,6 +211,7 @@ export default function SprintsPage({
   const canManage = team?.role === "admin";
   const teamPicker = (
     <Choice
+      className="w-56 max-w-full"
       value={teamId}
       options={(teams.data ?? []).map((t) => ({
         value: t.id,
@@ -454,12 +464,17 @@ export default function SprintsPage({
                   </Button>
                 )}
                 <Choice
+                  className="w-56 max-w-full"
                   value={sprint}
                   label="Filter sprint"
                   onChange={setSprint}
                   options={[
-                    { value: "all", label: "All sprints" },
-                    { value: "none", label: "No sprint" },
+                    ...(view === "board"
+                      ? []
+                      : [
+                          { value: "all", label: "All sprints" },
+                          { value: "none", label: "No sprint" },
+                        ]),
                     ...state.data.sprints.map((s) => ({
                       value: s.id,
                       label: s.name,

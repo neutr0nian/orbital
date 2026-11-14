@@ -7,15 +7,22 @@ export function ChatHeader({
   subtitle,
   actions,
   titleAs: Title = "h1",
+  className,
 }: {
   avatar: ReactNode;
   title: string;
   titleAs?: "h1" | "h4";
   subtitle?: ReactNode;
   actions?: ReactNode;
+  className?: string;
 }) {
   return (
-    <header className="flex shrink-0 items-center justify-between gap-3 border-b px-6 py-2">
+    <header
+      className={cn(
+        "flex shrink-0 items-center justify-between gap-3 border-b px-6 py-2",
+        className,
+      )}
+    >
       <div className="flex min-w-0 items-center gap-3">
         {avatar}
         <div className="min-w-0">

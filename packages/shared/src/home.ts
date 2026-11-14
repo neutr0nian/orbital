@@ -44,3 +44,14 @@ export type HomeSnapshot = {
   agenda: HomeAgenda[];
   generatedAt: string;
 };
+export type WorkCompletion = {
+  ticketId: string;
+  teamId: string;
+  title: string;
+  number: number;
+  points: number | null;
+  completedAt: string;
+  sprintId: string | null;
+  sprintName: string | null;
+};
+export type WorkHistorySnapshot = { items: WorkCompletion[] };

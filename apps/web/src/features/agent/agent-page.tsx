@@ -160,6 +160,7 @@ export default function AgentPage({
       aria-label="Orb assistant chat"
     >
       <ChatHeader
+        className={surface === "panel" ? "pr-2" : undefined}
         title="Orb"
         avatar={<OrbAvatar />}
         actions={
@@ -283,6 +284,7 @@ export default function AgentPage({
         <div ref={bottom} />
       </ChatHistory>
       <ChatComposer
+        autoFocus={surface === "page" || entry.panelOpen}
         reply={false}
         pending={busy}
         disabled={!config.data?.configured}
