@@ -181,6 +181,10 @@ export function ChatComposer({
     editor,
     selector: ({ editor: e }) => ({
       empty: !e || e.isEmpty,
+      plainParagraph:
+        !!e &&
+        e.state.doc.childCount === 1 &&
+        e.state.doc.firstChild?.type.name === "paragraph",
       bold: !!e?.isActive("bold"),
       italic: !!e?.isActive("italic"),
       underline: !!e?.isActive("underline"),
@@ -355,7 +359,7 @@ export function ChatComposer({
                   : "max-h-48 overflow-y-auto"
               }
             />
-            {state?.empty && !state.bullet && !state.ordered && (
+            {state?.empty && state.plainParagraph && (
               <span className="type-body pointer-events-none absolute top-1 right-1 left-1 truncate text-muted-foreground">
                 {placeholder ??
                   (reply ? "Reply in thread…" : "Write a message…")}

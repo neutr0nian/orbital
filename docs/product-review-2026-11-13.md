@@ -19,10 +19,12 @@ Scope: product navigation and authentication entry, shared chat/editor interacti
 - Workspace tests pass, including work-history grouping tests.
 - Architecture checks pass for 207 production source files (dependency boundaries, explicit any, CSS important overrides).
 - Database migration applied locally. Rollback-only verification confirms completion snapshots preserve points/title/assignee, no-op updates do not duplicate records, and reopening permits a new completion.
+- Browser verified Orb autofocus, outside-click dismissal, and Down then Tab accepting a slash-menu heading. Empty heading/list blocks no longer retain the plain-text placeholder.
+- Browser measured the Pages table top at 145px both before and after selection. Flex gaps replace sibling margins so an absolute selection toolbar cannot change table spacing.
 
 ## Remaining work
 
-- Browser verification of keyboard, outside-click, focus restoration, and narrow-screen layouts.
+- Remaining browser verification: focus restoration and narrow-screen layouts across product screens.
 - Orb threads, stars, engineering and repository product parity described in product-ui-parity.md.
 - Completion history is a latest-completion report, not a full assignment-change audit. Old completed tickets have no invented completion date. Large histories should move to server-side aggregation and cursor pagination before broad scale.
 - Vite still reports large application/LiveKit chunks; the production build succeeds.

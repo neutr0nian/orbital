@@ -73,7 +73,7 @@ export default function PagesHome() {
     onSuccess: () => setBulkDeleting(false),
   });
   return (
-    <div className="relative space-y-6 p-6">
+    <div className="relative flex flex-col gap-6 p-6">
       <div className="flex h-8 items-center justify-end gap-4">
         <Button
           disabled={create.isPending}
